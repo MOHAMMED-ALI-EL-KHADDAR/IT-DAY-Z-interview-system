@@ -37,14 +37,13 @@ Le projet est prêt à être hébergé gratuitement sur **GitHub Pages** :
    - Renseignez le **Nom du recruteur** et choisissez la **Cellule**.
    - Ajoutez vos questions ou cliquez sur **Importer JSON** pour charger le fichier `qst.json`.
    - Cliquez sur **Enregistrer le modèle** pour sauvegarder la configuration dans le navigateur (`localStorage`).
-2. **Onglet `3. Paramètres` :**
-   - Collez l'URL de votre application web **Google Apps Script** (se terminant par `/exec`).
-   - Cliquez sur **Enregistrer**, puis sur **Tester la connexion** pour vérifier l'accès.
-3. **Onglet `2. Entretien & notation` :**
+2. **Onglet `2. Entretien & notation` :**
    - Remplissez les informations du candidat (Nom, Email, Téléphone WhatsApp, Niveau/Filière, Priorité du choix).
    - Évaluez chaque question et ajoutez vos observations.
    - Sélectionnez le **Verdict général** et cliquez sur **Envoyer l'évaluation vers Google Sheets**.
-
+3. **Onglet `3. Paramètres` :**
+   - Collez l'URL de votre application web **Google Apps Script** (se terminant par `/exec`).
+   - Cliquez sur **Enregistrer**, puis sur **Tester la connexion** pour vérifier l'accès.
 ## Format du fichier JSON (`qst.json`)
 
 Pour créer ou partager des modèles de questions entre recruteurs, utilisez la structure suivante :
