@@ -1,0 +1,21 @@
+{
+  "cellule": "Sponsoring ",
+  "questions": [
+    {
+      "text": "Comment présenteriez-vous IT DAY'Z à un directeur d'entreprise en moins de 2 minutes pour obtenir un sponsoring ?",
+      "max": 5
+    },
+    {
+      "text": "Quelles stratégies utilisez-vous pour relancer un sponsor qui ne répond pas à vos e-mails ou appels ?",
+      "max": 5
+    },
+    {
+      "text": "Comment réagissez-vous si un partenaire demande une contrepartie irréaliste ou hors budget ?",
+      "max": 5
+    },
+    {
+      "text": "Avez-vous déjà participé à la prospection, la vente ou la gestion d'un projet d'équipe ? Donnez un exemple concret.",
+      "max": 5
+    }
+  ]
+}

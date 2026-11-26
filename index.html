@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IT DAY'Z 12 – Entretiens de Sélection</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{font-family:Inter,system-ui,sans-serif;background:#0b1020;color:#e2e8f0}
+h1,h2,h3,.disp{font-family:'Space Grotesk',Inter,sans-serif}
+.card{background:#121a33;border:1px solid #232d52;border-radius:14px}
+.inp{width:100%;background:#0b1226;border:1px solid #2b3766;border-radius:10px;padding:.55rem .75rem;color:#e2e8f0;outline:none}
+.inp:focus{border-color:#818cf8;box-shadow:0 0 0 3px rgba(129,140,248,.25)}
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.55rem .95rem;border-radius:10px;font-weight:600;font-size:.9rem;transition:.15s;cursor:pointer}
+.btn-p{background:#6366f1;color:#fff}.btn-p:hover{background:#4f46e5}
+.btn-s{background:#1b2547;color:#cbd5e1;border:1px solid #2b3766}.btn-s:hover{background:#243059}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.tab{padding:.6rem 1rem;border-radius:10px;font-weight:600;color:#94a3b8;cursor:pointer;white-space:nowrap}
+.tab.on{background:#6366f1;color:#fff}
+label.l{display:block;font-size:.8rem;color:#94a3b8;margin-bottom:.25rem}
+input[type=range]{accent-color:#818cf8;width:100%}
+.spin{width:16px;height:16px;border:2px solid #fff5;border-top-color:#fff;border-radius:50%;animation:s .7s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+:focus-visible{outline:2px solid #a5b4fc;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="min-h-screen pb-32">
+<header class="border-b border-[#232d52] bg-[#0d1328]">
+  <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight">IT DAY'Z <span class="text-indigo-400">12<sup>e</sup> édition</span></h1>
+      <p class="text-sm text-slate-400">Entretiens de sélection</p>
+    </div>
+    <button class="btn btn-s" onclick="toggleLog(true)"><i data-lucide="history" class="w-4 h-4"></i>Soumissions récentes <span id="logCount" class="bg-indigo-500 text-white rounded-full px-2 text-xs">0</span></button>
+  </div>
+  <nav class="max-w-5xl mx-auto px-4 pb-3 flex gap-2 overflow-x-auto">
+    <button class="tab on" data-tab="setup">1. Questions</button>
+    <button class="tab" data-tab="interview">2. Entretien &amp; notation</button>
+    <button class="tab" data-tab="settings">3. Paramètres</button>
+  </nav>
+</header>
+
+<main class="max-w-5xl mx-auto px-4 py-6">
+<!-- SETUP -->
+<section id="tab-setup" class="space-y-5">
+  <div class="card p-5 grid sm:grid-cols-2 gap-4">
+    <div><label class="l" for="recruiter">Nom du recruteur</label><input id="recruiter" class="inp" placeholder="Nom & Prénom"></div>
+    <div><label class="l" for="cellule">Cellule</label>
+      <select id="cellule" class="inp"></select>
+      <input id="customCellule" class="inp mt-2 hidden" placeholder="Nom de la cellule personnalisée"></div>
+  </div>
+  <div class="card p-5">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <h2 class="text-lg font-bold">Questions et barème</h2>
+      <div class="flex flex-wrap gap-2">
+        <button class="btn btn-s" onclick="addQ()"><i data-lucide="plus" class="w-4 h-4"></i>Ajouter</button>
+        <button class="btn btn-s" onclick="document.getElementById('bulk').classList.toggle('hidden')"><i data-lucide="clipboard-paste" class="w-4 h-4"></i>Coller une liste</button>
+      </div>
+    </div>
+    <div id="bulk" class="hidden mb-4">
+      <label class="l" for="bulkText">Une question par ligne. Format optionnel : <code>Question | points</code> (10 par défaut)</label>
+      <textarea id="bulkText" rows="5" class="inp" placeholder="Présentez-vous | 5&#10;Pourquoi cette cellule ? | 10"></textarea>
+      <button class="btn btn-p mt-2" onclick="bulkAdd()">Importer ces questions</button>
+    </div>
+    <div id="qList" class="space-y-3"></div>
+    <p id="qEmpty" class="text-slate-400 text-sm hidden">Aucune question. Ajoutez-en une ou collez votre liste.</p>
+    <div class="flex flex-wrap gap-2 mt-5 pt-4 border-t border-[#232d52]">
+      <button class="btn btn-p" onclick="saveTpl()"><i data-lucide="save" class="w-4 h-4"></i>Enregistrer le modèle</button>
+      <button class="btn btn-s" onclick="exportTpl()"><i data-lucide="download" class="w-4 h-4"></i>Exporter JSON</button>
+      <label class="btn btn-s"><i data-lucide="upload" class="w-4 h-4"></i>Importer JSON<input type="file" accept=".json,application/json" class="hidden" onchange="importTpl(event)"></label>
+      <button class="btn btn-s ml-auto" onclick="go('interview')">Passer à l'entretien<i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+    </div>
+  </div>
+</section>
+
+<!-- INTERVIEW -->
+<section id="tab-interview" class="space-y-5 hidden">
+  <div class="card p-5">
+    <div class="flex items-center justify-between mb-3"><h2 class="text-lg font-bold">Candidat</h2><span id="ctx" class="text-sm text-slate-400"></span></div>
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div><label class="l" for="cName">Nom &amp; Prénom</label><input id="cName" class="inp" autocomplete="off"></div>
+      <div><label class="l" for="cEmail">Email</label><input id="cEmail" type="email" class="inp" autocomplete="off"></div>
+      <div><label class="l" for="cPhone">Téléphone (WhatsApp)</label><input id="cPhone" type="tel" class="inp" autocomplete="off"></div>
+      <div><label class="l" for="cLevel">Niveau / Filière</label>
+        <select id="cLevel" class="inp"><option value="">Choisir…</option><option>AP1</option><option>AP2</option><option>CI1</option><option>CI2</option><option>CI3</option><option>Autre</option></select></div>
+      <div><label class="l" for="cChoice">Priorité du choix</label>
+        <select id="cChoice" class="inp"><option>1er choix</option><option>2e choix</option></select></div>
+    </div>
+  </div>
+  <div id="grading" class="space-y-4"></div>
+  <div class="card p-5 space-y-4">
+    <h2 class="text-lg font-bold">Verdict général</h2>
+    <div><label class="l" for="verdict">Verdict</label>
+      <select id="verdict" class="inp"><option value="">Choisir…</option><option>Fortement recommandé</option><option>Bon</option><option>Moyen</option><option>Non retenu</option></select></div>
+    <div><label class="l" for="remarks">Remarques générales</label><textarea id="remarks" rows="3" class="inp"></textarea></div>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section id="tab-settings" class="hidden">
+  <div class="card p-5 space-y-4">
+    <h2 class="text-lg font-bold">Google Sheets</h2>
+    <div><label class="l" for="sheetUrl">URL de l'application web Apps Script (se termine par /exec)</label>
+      <input id="sheetUrl" class="inp" placeholder="https://script.google.com/macros/s/…/exec"></div>
+    <div class="flex flex-wrap gap-2">
+      <button class="btn btn-p" onclick="saveSettings()"><i data-lucide="save" class="w-4 h-4"></i>Enregistrer</button>
+      <button class="btn btn-s" onclick="testUrl()"><i data-lucide="plug-zap" class="w-4 h-4"></i>Tester la connexion</button>
+    </div>
+    <p class="text-sm text-slate-400">Le navigateur n'autorise pas la lecture de la réponse du script : la soumission est considérée comme réussie si la requête part sans erreur réseau. Vérifiez toujours l'onglet Master_Results.</p>
+  </div>
+</section>
+</main>
+
+<!-- sticky total -->
+<div id="totalBar" class="fixed bottom-0 inset-x-0 hidden border-t border-[#2b3766] bg-[#0d1328]/95 backdrop-blur z-30">
+  <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center gap-4 justify-between">
+    <div class="flex items-baseline gap-5">
+      <div><div class="text-xs text-slate-400">Score brut</div><div id="rawTxt" class="disp text-2xl font-bold">0 / 0</div></div>
+      <div><div class="text-xs text-slate-400">Note /20</div><div id="normTxt" class="disp text-2xl font-bold text-indigo-400">0.00</div></div>
+      <div><div class="text-xs text-slate-400">Pourcentage</div><div id="pctTxt" class="disp text-2xl font-bold">0%</div></div>
+    </div>
+    <button id="submitBtn" class="btn btn-p" onclick="submitEval()"><i data-lucide="send" class="w-4 h-4"></i><span>Envoyer l'évaluation vers Google Sheets</span></button>
+  </div>
+</div>
+
+<!-- log drawer -->
+<div id="logWrap" class="fixed inset-0 z-40 hidden">
+  <div class="absolute inset-0 bg-black/60" onclick="toggleLog(false)"></div>
+  <aside class="absolute right-0 top-0 h-full w-full max-w-md bg-[#0d1328] border-l border-[#232d52] p-5 overflow-y-auto">
+    <div class="flex items-center justify-between mb-4"><h2 class="text-lg font-bold">Soumissions récentes (session)</h2>
+      <button class="btn btn-s" onclick="toggleLog(false)" aria-label="Fermer"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+    <div id="logList" class="space-y-3"></div>
+  </aside>
+</div>
+
+<div id="toast" class="fixed top-4 right-4 z-50 space-y-2"></div>
+
+<script>
+const CELLULES=["Sponsoring","Media & Design","Logistique","Développement / IT","Communication","Relation Entreprises","Organisation","Autre (personnalisée)"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+let S=Object.assign({recruiter:'',cellule:CELLULES[0],custom:'',questions:[],sheetUrl:''},load('itdayz_state',{}));
+let scores={};
+let log=[];try{log=JSON.parse(sessionStorage.getItem('itdayz_log'))||[]}catch{}
+
+const cellName=()=>S.cellule===CELLULES[7]?(S.custom.trim()||'Autre'):S.cellule;
+const persist=()=>{try{localStorage.setItem('itdayz_state',JSON.stringify(S))}catch{}};
+const ICONS={
+'history':'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+'plus':'<path d="M5 12h14"/><path d="M12 5v14"/>',
+'clipboard-paste':'<path d="M15 2H9a1 1 0 0 0-1 1v2c0 .6.4 1 1 1h6c.6 0 1-.4 1-1V3c0-.6-.4-1-1-1Z"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M16 4h2a2 2 0 0 1 2 2v4"/><path d="M21 14H11"/><path d="m15 10-4 4 4 4"/>',
+'arrow-right':'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+'arrow-up':'<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
+'arrow-down':'<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
+'save':'<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/>',
+'download':'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+'upload':'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
+'trash-2':'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/>',
+'plug-zap':'<path d="M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z"/><path d="m2 22 3-3"/><path d="M7.5 13.5 10 11"/><path d="M10.5 16.5 13 14"/><path d="m18 3-4 4h6l-4 4"/>',
+'send':'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+'x':'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'};
+const icons=()=>document.querySelectorAll('i[data-lucide]').forEach(el=>{
+  const p=ICONS[el.dataset.lucide];if(!p)return;
+  el.outerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 ${el.getAttribute('class')||''}" aria-hidden="true">${p}</svg>`;
+});
+
+function toast(msg,type='ok'){
+  const d=document.createElement('div');
+  d.className='px-4 py-3 rounded-xl text-sm font-medium shadow-lg '+(type==='ok'?'bg-emerald-600':type==='err'?'bg-rose-600':'bg-slate-700');
+  d.textContent=msg;$('toast').appendChild(d);setTimeout(()=>d.remove(),4500);
+}
+function go(t){
+  ['setup','interview','settings'].forEach(x=>$('tab-'+x).classList.toggle('hidden',x!==t));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  $('totalBar').classList.toggle('hidden',t!=='interview');
+  if(t==='interview'){renderGrading();$('ctx').textContent=(S.recruiter||'—')+' · '+cellName()}
+  scrollTo({top:0});
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+
+/* ---- setup ---- */
+$('cellule').innerHTML=CELLULES.map(c=>`<option>${esc(c)}</option>`).join('');
+$('recruiter').value=S.recruiter;$('cellule').value=S.cellule;$('customCellule').value=S.custom;$('sheetUrl').value=S.sheetUrl;
+const syncCustom=()=>$('customCellule').classList.toggle('hidden',S.cellule!==CELLULES[7]);
+$('recruiter').oninput=e=>{S.recruiter=e.target.value;persist()};
+$('cellule').onchange=e=>{S.cellule=e.target.value;syncCustom();persist()};
+$('customCellule').oninput=e=>{S.custom=e.target.value;persist()};
+
+function renderQ(){
+  $('qEmpty').classList.toggle('hidden',S.questions.length>0);
+  $('qList').innerHTML=S.questions.map((q,i)=>`
+  <div class="rounded-xl border border-[#2b3766] bg-[#0f1630] p-3 flex flex-wrap gap-3 items-start">
+    <div class="disp text-slate-400 pt-2 w-6">${i+1}</div>
+    <div class="flex-1 min-w-[220px]"><label class="l">Question</label><textarea rows="2" class="inp" data-id="${q.id}" data-f="text">${esc(q.text)}</textarea></div>
+    <div class="w-24"><label class="l">Points max</label><input type="number" min="1" step="0.5" class="inp" data-id="${q.id}" data-f="max" value="${q.max}"></div>
+    <div class="flex gap-1 pt-6">
+      <button class="btn btn-s" title="Monter" aria-label="Monter" onclick="mvQ(${i},-1)"><i data-lucide="arrow-up" class="w-4 h-4"></i></button>
+      <button class="btn btn-s" title="Descendre" aria-label="Descendre" onclick="mvQ(${i},1)"><i data-lucide="arrow-down" class="w-4 h-4"></i></button>
+      <button class="btn btn-s" title="Supprimer" aria-label="Supprimer" onclick="delQ(${i})"><i data-lucide="trash-2" class="w-4 h-4 text-rose-400"></i></button>
+    </div>
+  </div>`).join('');
+  icons();
+}
+$('qList').addEventListener('input',e=>{
+  const t=e.target,q=S.questions.find(x=>x.id===t.dataset.id);if(!q)return;
+  q[t.dataset.f]=t.dataset.f==='max'?(Math.max(parseFloat(t.value)||1,0.5)):t.value;persist();
+});
+function addQ(text='',max=10){S.questions.push({id:uid(),text,max});persist();renderQ()}
+function mvQ(i,d){const j=i+d;if(j<0||j>=S.questions.length)return;[S.questions[i],S.questions[j]]=[S.questions[j],S.questions[i]];persist();renderQ()}
+function delQ(i){S.questions.splice(i,1);persist();renderQ()}
+function bulkAdd(){
+  const lines=$('bulkText').value.split('\n').map(l=>l.trim()).filter(Boolean);
+  if(!lines.length)return toast('Rien à importer.','err');
+  lines.forEach(l=>{const p=l.split('|');const m=parseFloat(p[1]);addQ(p[0].trim(),m>0?m:10)});
+  $('bulkText').value='';$('bulk').classList.add('hidden');toast(lines.length+' question(s) ajoutée(s).');
+}
+function saveTpl(){
+  if(!S.questions.length)return toast('Ajoutez au moins une question.','err');
+  persist();toast('Modèle enregistré sur cet appareil.');
+}
+function exportTpl(){
+  const blob=new Blob([JSON.stringify({cellule:cellName(),questions:S.questions.map(({text,max})=>({text,max}))},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='questions-'+cellName().replace(/[^\w-]+/g,'_')+'.json';a.click();URL.revokeObjectURL(a.href);
+}
+function importTpl(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{
+    const d=JSON.parse(r.result);const arr=Array.isArray(d)?d:d.questions;
+    if(!Array.isArray(arr))throw 0;
+    S.questions=arr.filter(q=>q&&q.text!==undefined).map(q=>({id:uid(),text:String(q.text),max:parseFloat(q.max)>0?parseFloat(q.max):10}));
+    if(d.cellule&&CELLULES.includes(d.cellule)){S.cellule=d.cellule;$('cellule').value=d.cellule;syncCustom()}
+    persist();renderQ();toast(S.questions.length+' question(s) importée(s).');
+  }catch{toast('Fichier JSON invalide.','err')}};
+  r.readAsText(f);e.target.value='';
+}
+
+/* ---- grading ---- */
+function renderGrading(){
+  if(!S.questions.length){
+    $('grading').innerHTML=`<div class="card p-5 text-slate-300">Aucune question configurée. <button class="underline text-indigo-300" onclick="go('setup')">Ajouter des questions</button></div>`;
+    updateTotal();return;
+  }
+  $('grading').innerHTML=S.questions.map((q,i)=>{
+    const s=scores[q.id]||{score:0,note:''};
+    return `<div class="card p-5">
+      <div class="flex justify-between gap-3 mb-3"><h3 class="font-semibold">${i+1}. ${esc(q.text)||'<em class="text-slate-500">Question sans texte</em>'}</h3><span class="text-sm text-slate-400 whitespace-nowrap">/ ${q.max}</span></div>
+      <div class="grid md:grid-cols-[1fr_auto] gap-4 items-center">
+        <input type="range" min="0" max="${q.max}" step="0.5" value="${s.score}" data-id="${q.id}" data-f="range" aria-label="Note pour la question ${i+1}">
+        <input type="number" min="0" max="${q.max}" step="0.5" value="${s.score}" class="inp w-24" data-id="${q.id}" data-f="score" aria-label="Points">
+      </div>
+      <label class="l mt-3">Notes / observations</label>
+      <textarea rows="2" class="inp" data-id="${q.id}" data-f="note">${esc(s.note)}</textarea>
+    </div>`}).join('');
+  updateTotal();
+}
+$('grading').addEventListener('input',e=>{
+  const t=e.target,id=t.dataset.id;if(!id)return;
+  const q=S.questions.find(x=>x.id===id);if(!q)return;
+  scores[id]=scores[id]||{score:0,note:''};
+  if(t.dataset.f==='note'){scores[id].note=t.value}
+  else{
+    let v=parseFloat(t.value);if(isNaN(v)||v<0)v=0;if(v>q.max){v=q.max;if(t.dataset.f==='score')t.value=v}
+    scores[id].score=v;
+    const other=t.parentElement.querySelector(t.dataset.f==='range'?'[data-f=score]':'[data-f=range]');other.value=v;
+  }
+  updateTotal();
+});
+function totals(){
+  let raw=0,max=0;S.questions.forEach(q=>{max+=q.max;raw+=Math.min((scores[q.id]||{}).score||0,q.max)});
+  return {raw,max,n20:max?raw/max*20:0,pct:max?raw/max*100:0};
+}
+function updateTotal(){
+  const t=totals();
+  $('rawTxt').textContent=`${t.raw} / ${t.max}`;$('normTxt').textContent=t.n20.toFixed(2);$('pctTxt').textContent=Math.round(t.pct)+'%';
+}
+
+/* ---- submit ---- */
+function resetCandidate(){
+  ['cName','cEmail','cPhone','remarks'].forEach(i=>$(i).value='');
+  $('cLevel').value='';$('cChoice').value='1er choix';$('verdict').value='';
+  scores={};renderGrading();scrollTo({top:0});
+}
+async function submitEval(){
+  const name=$('cName').value.trim();
+  if(!S.sheetUrl)return toast("Ajoutez d'abord l'URL Google Sheets (onglet 3).",'err');
+  if(!S.recruiter.trim())return toast('Renseignez le nom du recruteur (onglet 1).','err');
+  if(!S.questions.length)return toast('Aucune question configurée.','err');
+  if(!name)return toast('Le nom du candidat est requis.','err');
+  const t=totals();
+  const details=S.questions.map((q,i)=>{const s=scores[q.id]||{score:0,note:''};
+    return `Q${i+1}: ${q.text} — ${Math.min(s.score,q.max)}/${q.max}`+(s.note.trim()?` — Notes: ${s.note.trim()}`:'')}).join('\n');
+  const payload={timestamp:new Date().toISOString(),recruiter:S.recruiter.trim(),cellule:cellName(),name,
+    email:$('cEmail').value.trim(),phone:$('cPhone').value.trim(),level:$('cLevel').value,choice:$('cChoice').value,
+    details,rawScore:t.raw,maxScore:t.max,score20:+t.n20.toFixed(2),verdict:$('verdict').value,remarks:$('remarks').value.trim()};
+  const btn=$('submitBtn'),orig=btn.innerHTML;
+  btn.disabled=true;btn.innerHTML='<div class="spin"></div><span>Envoi en cours…</span>';
+  try{
+    await fetch(S.sheetUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+    log.unshift(payload);sessionStorage.setItem('itdayz_log',JSON.stringify(log));renderLog();
+    toast(`Évaluation de ${name} envoyée.`);resetCandidate();
+  }catch(err){toast("Échec de l'envoi : vérifiez votre connexion et l'URL du script.",'err')}
+  finally{btn.disabled=false;btn.innerHTML=orig;icons()}
+}
+
+/* ---- settings ---- */
+function saveSettings(){
+  const u=$('sheetUrl').value.trim();
+  if(u&&!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u))return toast("L'URL doit commencer par https://script.google.com/ et finir par /exec.",'err');
+  S.sheetUrl=u;persist();toast('Paramètres enregistrés.');
+}
+async function testUrl(){
+  const u=$('sheetUrl').value.trim();if(!u)return toast("Saisissez l'URL.",'err');
+  try{const r=await fetch(u);const t=await r.text();toast(t.slice(0,80)||'Réponse reçue.','ok')}
+  catch{toast("Connexion impossible. Vérifiez l'URL et que l'accès est réglé sur « Tout le monde ».",'err')}
+}
+
+/* ---- log ---- */
+function renderLog(){
+  $('logCount').textContent=log.length;
+  $('logList').innerHTML=log.length?log.map(l=>`<div class="card p-4">
+    <div class="flex justify-between gap-2"><strong>${esc(l.name)}</strong><span class="disp text-indigo-400 font-bold">${l.score20}/20</span></div>
+    <div class="text-sm text-slate-400">${esc(l.cellule)} · ${esc(l.level||'—')} · ${esc(l.choice)}</div>
+    <div class="text-sm mt-1">Brut : ${l.rawScore} / ${l.maxScore}${l.verdict?' · '+esc(l.verdict):''}</div>
+    <div class="text-xs text-slate-500 mt-1">${new Date(l.timestamp).toLocaleTimeString('fr-FR')}</div></div>`).join('')
+    :'<p class="text-slate-400 text-sm">Aucune soumission pour le moment.</p>';
+}
+function toggleLog(o){$('logWrap').classList.toggle('hidden',!o)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleLog(false)});
+
+/* init */
+syncCustom();renderQ();renderLog();icons();
+</script>
+</body>
+</html>
