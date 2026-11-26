@@ -16,6 +16,7 @@ Application web légère (sans serveur ni compilation) conçue pour gérer, note
 ```text
 ├── index.html    # Application complète (interface Tailwind CSS + logique JavaScript)
 ├── qst.json      # Exemple de modèle de questions pour la cellule Sponsoring
+├── Code.gs       # code a copier et coller dans app script du google sheet
 └── README.md     # Documentation du projet
 ```
 
