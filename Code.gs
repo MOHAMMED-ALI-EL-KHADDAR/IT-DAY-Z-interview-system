@@ -6,7 +6,7 @@
  */
 var MASTER = 'Master_Results';
 var HEADERS = ['Horodatage','Recruteur','Cellule','Nom & Prénom','Email','Téléphone','Niveau / Filière',
-               'Priorité du choix','Détail des questions','Score brut','Score max','Note /20','Verdict','Remarques'];
+               'Priorité du choix','Détail des questions','Score brut','Score max','Note /20','Verdict','Remarques',"Ville d'origine"];
 
 function doPost(e) {
   var lock = LockService.getScriptLock();
@@ -18,7 +18,7 @@ function doPost(e) {
     var row = [
       Utilities.formatDate(new Date(d.timestamp || new Date()), tz, 'yyyy-MM-dd HH:mm:ss'),
       d.recruiter, d.cellule, d.name, d.email, "'" + (d.phone || ''), d.level, d.choice,
-      d.details, d.rawScore, d.maxScore, d.score20, d.verdict, d.remarks
+      d.details, d.rawScore, d.maxScore, d.score20, d.verdict, d.remarks, d.city || ''
     ];
     appendRow_(getSheet_(ss, MASTER), row);
     appendRow_(getSheet_(ss, tabName_(d.cellule)), row);
@@ -45,6 +45,10 @@ function getSheet_(ss, name) {
     sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS])
       .setFontWeight('bold').setBackground('#4f46e5').setFontColor('#ffffff');
     sh.setFrozenRows(1);
+  }
+  if (!sh.getRange(1, HEADERS.length).getValue()) {
+    sh.getRange(1, HEADERS.length).setValue(HEADERS[HEADERS.length - 1])
+      .setFontWeight('bold').setBackground('#4f46e5').setFontColor('#ffffff');
   }
   return sh;
 }

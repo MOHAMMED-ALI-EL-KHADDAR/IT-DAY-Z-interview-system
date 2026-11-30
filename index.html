@@ -83,10 +83,11 @@ input[type=range]{accent-color:#818cf8;width:100%}
       <div><label class="l" for="cName">Nom &amp; Prénom</label><input id="cName" class="inp" autocomplete="off"></div>
       <div><label class="l" for="cEmail">Email</label><input id="cEmail" type="email" class="inp" autocomplete="off"></div>
       <div><label class="l" for="cPhone">Téléphone (WhatsApp)</label><input id="cPhone" type="tel" class="inp" autocomplete="off"></div>
+      <div><label class="l" for="cCity">Ville d'origine</label><input id="cCity" class="inp" autocomplete="off"></div>
       <div><label class="l" for="cLevel">Niveau / Filière</label>
         <select id="cLevel" class="inp"><option value="">Choisir…</option><option>AP1</option><option>AP2</option><option>CI1</option><option>CI2</option><option>CI3</option><option>Autre</option></select></div>
       <div><label class="l" for="cChoice">Priorité du choix</label>
-        <select id="cChoice" class="inp"><option>1er choix</option><option>2e choix</option></select></div>
+        <select id="cChoice" class="inp"><option>1er choix</option><option>2e choix</option><option>3e choix</option></select></div>
     </div>
   </div>
   <div id="grading" class="space-y-4"></div>
@@ -138,7 +139,7 @@ input[type=range]{accent-color:#818cf8;width:100%}
 <div id="toast" class="fixed top-4 right-4 z-50 space-y-2"></div>
 
 <script>
-const CELLULES=["Sponsoring","Media & Design","Logistique","Relation Externe","Vice-Coordinateur"];
+const CELLULES=["Sponsoring","Media & Design","Logistique","Relation Externe","Vice-Coordinator"];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -281,7 +282,7 @@ function updateTotal(){
 
 /* ---- submit ---- */
 function resetCandidate(){
-  ['cName','cEmail','cPhone','remarks'].forEach(i=>$(i).value='');
+  ['cName','cEmail','cPhone','cCity','remarks'].forEach(i=>$(i).value='');
   $('cLevel').value='';$('cChoice').value='1er choix';$('verdict').value='';
   scores={};renderGrading();scrollTo({top:0});
 }
@@ -295,7 +296,7 @@ async function submitEval(){
   const details=S.questions.map((q,i)=>{const s=scores[q.id]||{score:0,note:''};
     return `Q${i+1}: ${q.text} — ${Math.min(s.score,q.max)}/${q.max}`+(s.note.trim()?` — Notes: ${s.note.trim()}`:'')}).join('\n');
   const payload={timestamp:new Date().toISOString(),recruiter:S.recruiter.trim(),cellule:cellName(),name,
-    email:$('cEmail').value.trim(),phone:$('cPhone').value.trim(),level:$('cLevel').value,choice:$('cChoice').value,
+    email:$('cEmail').value.trim(),phone:$('cPhone').value.trim(),city:$('cCity').value.trim(),level:$('cLevel').value,choice:$('cChoice').value,
     details,rawScore:t.raw,maxScore:t.max,score20:+t.n20.toFixed(2),verdict:$('verdict').value,remarks:$('remarks').value.trim()};
   const btn=$('submitBtn'),orig=btn.innerHTML;
   btn.disabled=true;btn.innerHTML='<div class="spin"></div><span>Envoi en cours…</span>';
@@ -324,7 +325,7 @@ function renderLog(){
   $('logCount').textContent=log.length;
   $('logList').innerHTML=log.length?log.map(l=>`<div class="card p-4">
     <div class="flex justify-between gap-2"><strong>${esc(l.name)}</strong><span class="disp text-indigo-400 font-bold">${l.score20}/20</span></div>
-    <div class="text-sm text-slate-400">${esc(l.cellule)} · ${esc(l.level||'—')} · ${esc(l.choice)}</div>
+    <div class="text-sm text-slate-400">${esc(l.cellule)} · ${esc(l.city||'—')} · ${esc(l.level||'—')} · ${esc(l.choice)}</div>
     <div class="text-sm mt-1">Brut : ${l.rawScore} / ${l.maxScore}${l.verdict?' · '+esc(l.verdict):''}</div>
     <div class="text-xs text-slate-500 mt-1">${new Date(l.timestamp).toLocaleTimeString('fr-FR')}</div></div>`).join('')
     :'<p class="text-slate-400 text-sm">Aucune soumission pour le moment.</p>';
